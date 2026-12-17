@@ -1,0 +1,16 @@
+﻿field,type,description,source
+iso3,string,Recipient ISO3 code,GCDF Recipient ISO-3 / wb_che_pc.iso3
+year,int,Calendar year 2000-2023,wb_che_pc.year
+che_pc,float,Per-capita health expenditure (current USD); primary outcome,wb_che_pc.csv value
+g,float,First actual implementation-start year; NaN for controls,GCDF 3.0 strict HEALTH first actual start date
+treat,0/1,Treatment indicator,g not missing
+post,0/1,Post-start indicator,year >= g
+did,0/1,treat x post,derived
+rel,int,Relative period k = year - g,derived
+gdp_pc,float,GDP per capita,wb_gdp_pc.csv
+pop,float,Population,wb_pop.csv
+y,int,year - 2010; linear trend term,derived
+window,string,Cohort group,main_2013_2019 / appendix_early_2000_2012 / appendix_covid_2020_2021 / control_never
+starts_pc,float,New project starts per capita in year,derived from commitment and start years
+cum_commit_pc,float,Cumulative committed amount per capita,derived from commitment years
+pipeline_pc,float,Committed-but-not-started pipeline per capita,derived

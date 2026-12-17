@@ -1,0 +1,4 @@
+﻿variant,definition,n_country_years,n_countries,lead_k_minus2,lead_p,joint_pretrend_stat,joint_pretrend_p,post_t0,post_t4,source
+NT-A,"add never-treated recipients, two-way FE event study",1711,not separately reported,39.2513,0.0183,chi2(4)=8.26,0.083,-21.7553,-242.5896,res_p2_identification_diagnosis.csv
+NT-B,"all non-main pool (never-treated as controls), TWFE DiD",2785,130,not reported,not reported,joint lead test,0.477328,31.8093,not applicable (static DiD),res_p2_robustness.csv; res_p2_twfe.csv
+NT-C,"never-treated event study (34-country pool, Table A3)",529,34,28.1643,0.0692,not reported,not reported,-12.2327,-23.8865,res_p2_eventstudy.csv

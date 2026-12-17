@@ -1,0 +1,4 @@
+Mbar,k,ci_low,ci_high,method,bound,breaks_zero
+0,4,25.681041271816,245.137212140062,relative magnitudes,deviation from parallel trends,FALSE
+0.5,4,-77.0431238154479,287.160734221215,relative magnitudes,deviation from parallel trends,TRUE
+1,4,-203.113690058908,366.538498152283,relative magnitudes,deviation from parallel trends,TRUE
