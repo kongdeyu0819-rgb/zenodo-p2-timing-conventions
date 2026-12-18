@@ -1,21 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-P2 图件生成（2026-12-04 二轮补 Y-7）。
-从包内 CSV 生成 Figure A1（主设定事件研究）与 Figure A2（比较设计 t0/t4 对照）。
-输出：Figure_A1.png、Figure_A2.png（包内根目录）。
+P2 图件生成（2026-12-18 框架重构版）。
+Figure A1：跨国事件研究九期系数（res_p2_ORIGINAL_EXACT_replication.csv）。
+Figure A2：比较设计 t0/t4 对照，全部数值从结果 CSV 读取，无硬编码；
+           CS 两池取自 cs26.R 输出（cs26_notyettreated_dynamic.csv / cs26_nevertreated_dynamic.csv）。
+输出：Figure_A1.png、Figure_A2.png（论文P2 根目录）。
 """
-import pandas as pd
-import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 plt.rcParams.update({"font.size": 9, "figure.dpi": 200, "savefig.dpi": 200,
                      "axes.spines.top": False, "axes.spines.right": False})
 
-# ---------- Figure A1: 主设定事件研究 ----------
+# ---------- Figure A1: cross-country event study ----------
 d = pd.read_csv(ROOT / "res_p2_ORIGINAL_EXACT_replication.csv")
 d = d[d.version.astype(str).str.startswith("A_no_whitelist")].copy()
 d = d[d.term.astype(str).str.match(r"t[+-]?\d+$")].copy()
@@ -42,25 +44,47 @@ f1 = ROOT / "Figure_A1.png"
 fig.savefig(f1, bbox_inches="tight")
 plt.close(fig)
 
-# ---------- Figure A2: 比较设计 t0/t4 ----------
-diag = pd.read_csv(ROOT / "res_p2_identification_diagnosis.csv")
-cs = pd.read_csv(ROOT / "res_p2_cs_notyettreated_agg.csv")
-cs_r = cs[(cs.engine == "R_did_aggte_official") & (cs.t.isin([0, 4]))]
+# ---------- Figure A2: comparison designs at t0/t4 (all values read from CSV) ----------
+twfe = pd.read_csv(ROOT / "reident_2026-12-04" / "replicate_main_twfe.csv").set_index("k")
+lmic = pd.read_csv(ROOT / "res_p2_lmic_only.csv")
+lmic = lmic[lmic["sample"] == "lmic_adopters_20"].set_index("k")
+nt = pd.read_csv(ROOT / "res_p2_never_treated_variants.csv").set_index("variant")
+cs_nyt = pd.read_csv(ROOT / "reident_2026-12-04" / "cs26_notyettreated_dynamic.csv").set_index("k")
+cs_nv = pd.read_csv(ROOT / "reident_2026-12-04" / "cs26_nevertreated_dynamic.csv").set_index("k")
+twfe_pool = pd.read_csv(ROOT / "res_p2_twfe.csv")
+ntb = float(twfe_pool.loc[twfe_pool["pool"] == "all_nonmain", "coef"].iloc[0])
 
-names = ["S1 Main", "S1 LMIC", "NT-A", "CS not-yet", "NT-B"]
-t0 = [28.70, 22.79, -21.76, -3.74, 31.81]
-t4 = [134.82, 113.46, -242.59, -2.63, np.nan]
+names = ["S1 Main", "S1 LMIC", "NT-A", "CS not-yet", "CS never-treated", "NT-B (static)"]
+t0 = [
+    float(twfe.loc[0, "att"]),
+    float(lmic.loc[0, "coef"]),
+    float(nt.loc["NT-A", "post_t0"]),
+    float(cs_nyt.loc[0, "att"]),
+    float(cs_nv.loc[0, "att"]),
+    ntb,
+]
+t4 = [
+    float(twfe.loc[4, "att"]),
+    float(lmic.loc[4, "coef"]),
+    float(nt.loc["NT-A", "post_t4"]),
+    float(cs_nyt.loc[4, "att"]),
+    float(cs_nv.loc[4, "att"]),
+    np.nan,
+]
+print("A2 t0:", [round(v, 2) for v in t0])
+print("A2 t4:", [None if np.isnan(v) else round(v, 2) for v in t4])
+
 x = np.arange(len(names))
 w = 0.36
-fig, ax = plt.subplots(figsize=(7.2, 3.8))
+fig, ax = plt.subplots(figsize=(7.6, 3.9))
 ax.axhline(0, color="#888888", lw=0.8)
-b1 = ax.bar(x - w/2, t0, w, label="t0", color="#1f4e79")
-b2 = ax.bar(x + w/2, [v if not np.isnan(v) else 0 for v in t4], w,
-            label="t4 (NT-B: static DiD, shown at t0)", color="#c0504d")
+ax.bar(x - w / 2, t0, w, label="t0", color="#1f4e79")
+ax.bar(x + w / 2, [v if not np.isnan(v) else 0 for v in t4], w,
+       label="t4 (NT-B: static DiD, shown at t0)", color="#c0504d")
 ax.set_xticks(x)
 ax.set_xticklabels(names, rotation=18, ha="right")
 ax.set_ylabel("Coefficient (US$ per capita)")
-ax.set_title("Figure A2. Estimates across comparison designs in Table 2")
+ax.set_title("Figure A2. Estimates across comparison designs (Tables 3, 5 and A7)")
 ax.legend(frameon=False, fontsize=8)
 fig.tight_layout()
 f2 = ROOT / "Figure_A2.png"
