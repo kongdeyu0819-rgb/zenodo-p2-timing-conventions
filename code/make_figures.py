@@ -5,6 +5,7 @@ Figure A1：跨国事件研究九期系数（res_p2_ORIGINAL_EXACT_replication.c
 Figure A2：比较设计 t0/t4 对照，全部数值从结果 CSV 读取，无硬编码；
            CS 两池取自 cs26.R 输出（cs26_notyettreated_dynamic.csv / cs26_nevertreated_dynamic.csv）。
 输出：Figure_A1.png、Figure_A2.png（论文P2 根目录）。
+2026-12-18 合规清理：输出 300 dpi，savefig 去 Software 文本块；数据、坐标、配色、标注、figsize 不变。
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -14,7 +15,7 @@ import pandas as pd
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-plt.rcParams.update({"font.size": 9, "figure.dpi": 200, "savefig.dpi": 200,
+plt.rcParams.update({"font.size": 9, "figure.dpi": 300, "savefig.dpi": 300,
                      "axes.spines.top": False, "axes.spines.right": False})
 
 # ---------- Figure A1: cross-country event study ----------
@@ -41,7 +42,7 @@ ax.annotate("baseline k = −1", xy=(-0.5, ax.get_ylim()[0]), xytext=(-3.4, ax.g
             fontsize=8, color="#666666")
 fig.tight_layout()
 f1 = ROOT / "Figure_A1.png"
-fig.savefig(f1, bbox_inches="tight")
+fig.savefig(f1, bbox_inches="tight", metadata={"Software": None})
 plt.close(fig)
 
 # ---------- Figure A2: comparison designs at t0/t4 (all values read from CSV) ----------
@@ -88,7 +89,7 @@ ax.set_title("Figure A2. Estimates across comparison designs (Tables 3, 5 and A7
 ax.legend(frameon=False, fontsize=8)
 fig.tight_layout()
 f2 = ROOT / "Figure_A2.png"
-fig.savefig(f2, bbox_inches="tight")
+fig.savefig(f2, bbox_inches="tight", metadata={"Software": None})
 plt.close(fig)
 
 print(f"SAVED {f1.name} and {f2.name}")
